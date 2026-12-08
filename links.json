@@ -4,23 +4,28 @@
   "tagline": "AI · Systems · Design",
   "links": [
     {
-      "name": "GitHub",
-      "url": "https://github.com/NourShady",
-      "note": "Code & experiments"
+      "name": "Profile",
+      "url": "https://nourshady.github.io/Hackoro/",
+      "note": "About Me"
     },
     {
-      "name": "YouTube",
-      "note": "Channels & playlists",
+      "name": "Apps",
+      "url": "https://github.com/NourShady",
+      "note": "Apps & Games",
       "items": [
         {
-          "name": "Main Channel",
-          "url": "https://youtube.com",
-          "note": "Videos & breakdowns"
+          "name": "Online Turbo Prolog",
+          "url": "https://nourshady.github.io/prolog/"
         },
         {
-          "name": "AI Playlist",
-          "url": "https://youtube.com/playlist?list=PL000000000",
-          "note": "RAG & local models"
+          "name": "Question Bank",
+          "url": "https://nourshady.github.io/services/QBank/",
+          "note": "Pre-defined for MU CS & open for others"
+        },
+        {
+          "name": "Splitly",
+          "url": "https://nourshady.github.io/splitly/",
+          "note": "Invoice & bills Splitter"
         }
       ]
     },
@@ -30,20 +35,11 @@
       "note": "Shared folders",
       "items": [
         {
-          "name": "Root Drive",
-          "url": "https://drive.google.com"
-        },
-        {
-          "name": "3D STL Pack",
-          "url": "https://drive.google.com/drive/folders/example",
-          "note": "Enclosures & gears"
+          "name": "CS Ai | 2nd Year First term",
+          "url": "https://drive.google.com/drive/folders/1QL-H_vEyszQn11LBfuojbef38XVohsi5?usp=drive_link",
+          "note": "Materials And Exams"
         }
       ]
-    },
-    {
-      "name": "The Hub",
-      "url": "https://example.com",
-      "note": "Custom fallback icon test"
     }
   ]
 }
