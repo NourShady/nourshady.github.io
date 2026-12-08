@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>links.json Editor · Nour Shady</title>
+  <meta name="theme-color" content="#0b0d10" />
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --bg-grid: rgba(255, 255, 255, 0.03);
+      --surface: #12161c;
+      --surface-2: #171c24;
+      --sub: rgba(255, 255, 255, 0.028);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #eef1f5;
+      --muted: #8b95a5;
+      --accent: #f5b942;
+      --accent-soft: rgba(245, 185, 66, 0.13);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(900px 460px at 50% -10%, rgba(245, 185, 66, 0.08), transparent 60%),
+        linear-gradient(var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px),
+        var(--bg);
+      background-size: auto, 28px 28px, 28px 28px, auto;
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: clamp(24px, 5vw, 48px) 18px 80px;
+      display: grid;
+      gap: 18px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 5px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 34px);
+      letter-spacing: -0.03em;
+    }
+
+    .sub {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, .file-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 550;
+      padding: 9px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+
+    button:hover, .file-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+
+    button.primary {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    button.primary:hover {
+      background: rgba(245, 185, 66, 0.22);
+    }
+
+    button.danger {
+      color: var(--danger);
+    }
+
+    button.danger:hover {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    button.mini {
+      padding: 6px 9px;
+      font-family: var(--mono);
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    button:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .file-btn input { display: none; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .panel-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 0 0 12px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
+
+    label.field {
+      display: grid;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    input[type="text"],
+    input[type="url"],
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #0d1015;
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .items {
+      display: grid;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .fields-3 {
+      display: grid;
+      grid-template-columns: 1.1fr 1.5fr 1fr;
+      gap: 10px;
+    }
+
+    .sub-box {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .sub-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sub-row {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 0.9fr auto;
+      gap: 8px;
+      align-items: end;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--sub);
+    }
+
+    textarea.code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      min-height: 240px;
+      resize: vertical;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      background: #171d26;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      transition: opacity 150ms ease, transform 150ms ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 720px) {
+      .fields-3, .sub-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">GitHub Pages · static workflow</div>
+        <h1>links.json Editor</h1>
+        <p class="sub">Loads ./links.json from this host. Edit, reorder, then copy or download to commit.</p>
+      </div>
+      <div class="toolbar">
+        <button type="button" id="reloadBtn">Reload ./links.json</button>
+        <label class="file-btn">
+          Import file
+          <input type="file" id="fileInput" accept=".json,application/json" />
+        </label>
+        <button type="button" class="primary" id="copyBtn">Copy JSON</button>
+        <button type="button" id="downloadBtn">Download links.json</button>
+      </div>
+    </header>
+
+    <section class="panel">
+      <h2 class="panel-title">Profile</h2>
+      <div class="meta-grid">
+        <label class="field">
+          owner
+          <input type="text" id="ownerInput" placeholder="Nour Shady" />
+        </label>
+        <label class="field">
+          handle
+          <input type="text" id="handleInput" placeholder="@hackoro" />
+        </label>
+        <label class="field">
+          tagline
+          <input type="text" id="taglineInput" placeholder="AI · Systems · Design" />
+        </label>
+      </div>
+    </section>
+
+    <section style="display:grid; gap:12px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+        <h2 class="panel-title" style="margin:0;">Blocks &amp; sub-items</h2>
+        <button type="button" class="primary" id="addBlockBtn">+ Add block</button>
+      </div>
+      <div class="items" id="items"></div>
+    </section>
+
+    <section class="panel" style="display:grid; gap:10px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+        <h2 class="panel-title" style="margin:0;">JSON output (also paste here to import)</h2>
+        <button type="button" id="applyRawBtn">Apply pasted JSON</button>
+      </div>
+      <textarea class="code" id="jsonOut" spellcheck="false"></textarea>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const DATA_URL = "./links.json";
+
+    let state = {
+      owner: "Nour Shady",
+      handle: "@hackoro",
+      tagline: "AI · Systems · Design",
+      links: []
+    };
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function normalizeData(raw) {
+      const links = Array.isArray(raw?.links) ? raw.links : [];
+      return {
+        owner: typeof raw?.owner === "string" ? raw.owner : "Nour Shady",
+        handle: typeof raw?.handle === "string" ? raw.handle : "",
+        tagline: typeof raw?.tagline === "string" ? raw.tagline : "",
+        links: links.map((item) => ({
+          name: typeof item?.name === "string" ? item.name : "",
+          url: typeof item?.url === "string" ? item.url : "",
+          note: typeof item?.note === "string" ? item.note : "",
+          items: Array.isArray(item?.items)
+            ? item.items.map((sub) => ({
+                name: typeof sub?.name === "string" ? sub.name : "",
+                url: typeof sub?.url === "string" ? sub.url : "",
+                note: typeof sub?.note === "string" ? sub.note : ""
+              }))
+            : []
+        }))
+      };
+    }
+
+    function buildCleanJson() {
+      const out = { owner: state.owner.trim() || "Nour Shady" };
+      if (state.handle.trim()) out.handle = state.handle.trim();
+      if (state.tagline.trim()) out.tagline = state.tagline.trim();
+
+      out.links = state.links
+        .filter((item) => item.name.trim())
+        .map((item) => {
+          const obj = { name: item.name.trim() };
+          if (item.url.trim()) obj.url = item.url.trim();
+          if (item.note.trim()) obj.note = item.note.trim();
+
+          const subs = item.items
+            .filter((s) => s.name.trim() && s.url.trim())
+            .map((s) => {
+              const subObj = { name: s.name.trim(), url: s.url.trim() };
+              if (s.note.trim()) subObj.note = s.note.trim();
+              return subObj;
+            });
+
+          if (subs.length) obj.items = subs;
+          return obj;
+        });
+
+      return JSON.stringify(out, null, 2) + "\n";
+    }
+
+    function syncOutput() {
+      document.getElementById("jsonOut").value = buildCleanJson();
+    }
+
+    function move(arr, from, to) {
+      if (to < 0 || to >= arr.length) return;
+      const [picked] = arr.splice(from, 1);
+      arr.splice(to, 0, picked);
+    }
+
+    function makeField(labelText, value, placeholder, type, onInput) {
+      const label = document.createElement("label");
+      label.className = "field";
+      label.textContent = labelText;
+
+      const input = document.createElement("input");
+      input.type = type;
+      input.value = value;
+      input.placeholder = placeholder;
+      input.addEventListener("input", () => {
+        onInput(input.value);
+        syncOutput();
+      });
+
+      label.appendChild(input);
+      return label;
+    }
+
+    function render() {
+      document.getElementById("ownerInput").value = state.owner;
+      document.getElementById("handleInput").value = state.handle;
+      document.getElementById("taglineInput").value = state.tagline;
+
+      const root = document.getElementById("items");
+      root.innerHTML = "";
+
+      state.links.forEach((item, idx) => {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const head = document.createElement("div");
+        head.className = "card-head";
+
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = `#${idx + 1} · ${item.items.length ? `group (${item.items.length})` : "link"}`;
+
+        const actions = document.createElement("div");
+        actions.className = "row-actions";
+
+        const upBtn = document.createElement("button");
+        upBtn.type = "button";
+        upBtn.className = "mini";
+        upBtn.textContent = "↑";
+        upBtn.disabled = idx === 0;
+        upBtn.addEventListener("click", () => {
+          move(state.links, idx, idx - 1);
+          render();
+        });
+
+        const downBtn = document.createElement("button");
+        downBtn.type = "button";
+        downBtn.className = "mini";
+        downBtn.textContent = "↓";
+        downBtn.disabled = idx === state.links.length - 1;
+        downBtn.addEventListener("click", () => {
+          move(state.links, idx, idx + 1);
+          render();
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "mini danger";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", () => {
+          state.links.splice(idx, 1);
+          render();
+        });
+
+        actions.append(upBtn, downBtn, delBtn);
+        head.append(badge, actions);
+
+        const fields = document.createElement("div");
+        fields.className = "fields-3";
+        fields.append(
+          makeField("name", item.name, "YouTube", "text", (v) => { item.name = v; }),
+          makeField("url (optional if group)", item.url, "https://...", "url", (v) => { item.url = v; }),
+          makeField("note", item.note, "Short note", "text", (v) => { item.note = v; })
+        );
+
+        const subBox = document.createElement("div");
+        subBox.className = "sub-box";
+
+        const subHead = document.createElement("div");
+        subHead.className = "sub-head";
+
+        const subLabel = document.createElement("span");
+        subLabel.style.cssText = "font-family:var(--mono);font-size:11.5px;color:var(--muted);";
+        subLabel.textContent = "Sub-items";
+
+        const addSubBtn = document.createElement("button");
+        addSubBtn.type = "button";
+        addSubBtn.className = "mini";
+        addSubBtn.textContent = "+ Sub-item";
+        addSubBtn.addEventListener("click", () => {
+          item.items.push({ name: "", url: "", note: "" });
+          render();
+        });
+
+        subHead.append(subLabel, addSubBtn);
+        subBox.appendChild(subHead);
+
+        item.items.forEach((sub, sIdx) => {
+          const row = document.createElement("div");
+          row.className = "sub-row";
+
+          const subControls = document.createElement("div");
+          subControls.className = "row-actions";
+
+          const sUp = document.createElement("button");
+          sUp.type = "button";
+          sUp.className = "mini";
+          sUp.textContent = "↑";
+          sUp.disabled = sIdx === 0;
+          sUp.addEventListener("click", () => {
+            move(item.items, sIdx, sIdx - 1);
+            render();
+          });
+
+          const sDown = document.createElement("button");
+          sDown.type = "button";
+          sDown.className = "mini";
+          sDown.textContent = "↓";
+          sDown.disabled = sIdx === item.items.length - 1;
+          sDown.addEventListener("click", () => {
+            move(item.items, sIdx, sIdx + 1);
+            render();
+          });
+
+          const sDel = document.createElement("button");
+          sDel.type = "button";
+          sDel.className = "mini danger";
+          sDel.textContent = "×";
+          sDel.addEventListener("click", () => {
+            item.items.splice(sIdx, 1);
+            render();
+          });
+
+          subControls.append(sUp, sDown, sDel);
+
+          row.append(
+            makeField("name", sub.name, "Playlist", "text", (v) => { sub.name = v; }),
+            makeField("url", sub.url, "https://...", "url", (v) => { sub.url = v; }),
+            makeField("note", sub.note, "Optional", "text", (v) => { sub.note = v; }),
+            subControls
+          );
+
+          subBox.appendChild(row);
+        });
+
+        card.append(head, fields, subBox);
+        root.appendChild(card);
+      });
+
+      syncOutput();
+    }
+
+    async function loadFromHost() {
+      try {
+        const res = await fetch(DATA_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        state = normalizeData(await res.json());
+        render();
+        toast("Loaded ./links.json");
+      } catch (err) {
+        render();
+        toast(`Could not load ./links.json (${err.message})`);
+      }
+    }
+
+    document.getElementById("ownerInput").addEventListener("input", (e) => {
+      state.owner = e.target.value;
+      syncOutput();
+    });
+
+    document.getElementById("handleInput").addEventListener("input", (e) => {
+      state.handle = e.target.value;
+      syncOutput();
+    });
+
+    document.getElementById("taglineInput").addEventListener("input", (e) => {
+      state.tagline = e.target.value;
+      syncOutput();
+    });
+
+    document.getElementById("addBlockBtn").addEventListener("click", () => {
+      state.links.push({ name: "", url: "", note: "", items: [] });
+      render();
+    });
+
+    document.getElementById("reloadBtn").addEventListener("click", loadFromHost);
+
+    document.getElementById("fileInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        state = normalizeData(JSON.parse(await file.text()));
+        render();
+        toast(`Imported ${file.name}`);
+      } catch {
+        toast("Invalid JSON file");
+      }
+      e.target.value = "";
+    });
+
+    document.getElementById("applyRawBtn").addEventListener("click", () => {
+      try {
+        state = normalizeData(JSON.parse(document.getElementById("jsonOut").value));
+        render();
+        toast("Applied pasted JSON");
+      } catch {
+        toast("Invalid JSON syntax");
+      }
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const text = buildCleanJson();
+      try {
+        await navigator.clipboard.writeText(text);
+        toast("Copied links.json");
+      } catch {
+        const box = document.getElementById("jsonOut");
+        box.focus();
+        box.select();
+        toast("Selected JSON — press Ctrl/Cmd+C");
+      }
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const blob = new Blob([buildCleanJson()], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "links.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("Downloaded links.json");
+    });
+
+    loadFromHost();
+  </script>
+</body>
+</html>
